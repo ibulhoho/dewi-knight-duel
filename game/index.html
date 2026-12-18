@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dewi &amp; Knight — Duel Mustika</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #4b256e 0%, transparent 60%),
+      radial-gradient(900px 600px at 85% 110%, #2c1547 0%, transparent 55%),
+      linear-gradient(180deg, #170b2b 0%, #1e0f38 45%, #12081f 100%);
+    color: #f3e7c8;
+    overflow: hidden;
+    user-select: none;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .5;
+    background-image:
+      radial-gradient(2px 2px at 12% 22%, #ffe9a8 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 78% 14%, #ffe9a8 50%, transparent 51%),
+      radial-gradient(1.8px 1.8px at 34% 66%, #d9b8ff 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 62% 84%, #ffe9a8 50%, transparent 51%),
+      radial-gradient(2px 2px at 92% 48%, #d9b8ff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 5% 78%, #ffe9a8 50%, transparent 51%);
+  }
+  #app { position: relative; height: 100vh; display: flex; flex-direction: column; padding: 8px 14px 6px; max-width: 1320px; margin: 0 auto; }
+  .gold-text {
+    background: linear-gradient(180deg, #fff3c4, #e8c15a 55%, #a8781f);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  /* ---------- hero bars ---------- */
+  .hero-bar { display: flex; align-items: center; gap: 14px; min-height: 52px; }
+  .hero-portrait {
+    width: 50px; height: 50px; border-radius: 50%; flex: none; position: relative;
+    display: grid; place-items: center; font-size: 26px;
+    background: radial-gradient(circle at 35% 30%, #6b3fa0, #2a1450 72%);
+    border: 2px solid #c9a227; box-shadow: 0 0 0 3px #1a0d30, 0 0 14px rgba(232,193,90,.45);
+  }
+  .hero-portrait.foe { background: radial-gradient(circle at 35% 30%, #8a2b3d, #380f22 72%); }
+  .hero-name { font-size: 19px; letter-spacing: .04em; }
+  .hero-sub { font-size: 12px; color: #cbb7e8; font-style: italic; }
+  .life-orb {
+    flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 24px; font-weight: bold; color: #fff;
+    background: radial-gradient(circle at 35% 28%, #ff9d9d, #c81f3a 58%, #6d0a1e);
+    border: 2px solid #e8c15a; box-shadow: 0 0 16px rgba(200,31,58,.55);
+  }
+  .life-label { font-size: 10px; letter-spacing: .22em; color: #cbb7e8; text-align: center; margin-top: 2px; }
+  .mustika { display: flex; align-items: center; gap: 3px; font-size: 13px; color: #bfe3ff; }
+  .gem { width: 13px; height: 13px; transform: rotate(45deg); border: 1px solid #9fd4ff; background: #12314d; }
+  .gem.on { background: linear-gradient(135deg, #bfe9ff, #2f8fe0); box-shadow: 0 0 8px rgba(90,180,255,.8); }
+  .spacer { flex: 1; }
+  .pile { text-align: center; font-size: 11px; color: #cbb7e8; }
+  .pile b { display: block; font-size: 18px; color: #f3e7c8; }
+  /* ---------- arena ---------- */
+  .arena-row {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px;
+    border: 1px solid rgba(201,162,39,.35); border-radius: 14px; margin: 5px 0; padding: 6px 10px;
+    background:
+      repeating-linear-gradient(45deg, rgba(232,193,90,.035) 0 14px, transparent 14px 28px),
+      radial-gradient(700px 200px at 50% 50%, rgba(107,63,160,.28), rgba(20,9,40,.25));
+    position: relative;
+  }
+  .arena-label { position: absolute; left: 12px; top: 6px; font-size: 10px; letter-spacing: .26em; color: rgba(232,193,90,.75); }
+  .empty-slot {
+    width: 104px; height: 138px; border-radius: 12px; border: 1.5px dashed rgba(201,162,39,.4);
+    display: grid; place-items: center; color: rgba(243,231,200,.4); font-size: 24px;
+  }
+  /* ---------- cards ---------- */
+  .card {
+    width: 118px; height: 162px; border-radius: 12px; position: relative; flex: none;
+    padding: 6px 7px; cursor: pointer; color: #fff8e6;
+    background: linear-gradient(165deg, var(--frame2), var(--frame) 45%, #150a28);
+    border: 2px solid var(--frame);
+    box-shadow: 0 6px 16px rgba(0,0,0,.55), inset 0 0 0 2px rgba(0,0,0,.35), inset 0 0 18px rgba(0,0,0,.35);
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .card::after {
+    content: ""; position: absolute; inset: 4px; border-radius: 9px; pointer-events: none;
+    border: 1px solid rgba(255,233,168,.5);
+  }
+  .card.small { width: 104px; height: 140px; }
+  .card .cost {
+    position: absolute; top: -8px; left: -8px; width: 32px; height: 32px; z-index: 3;
+    transform: rotate(45deg); border-radius: 7px;
+    background: linear-gradient(135deg, #cfeeff, #2f8fe0 60%, #14507f);
+    border: 2px solid #eaf7ff; box-shadow: 0 2px 8px rgba(0,0,0,.5);
+  }
+  .card .cost span {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    transform: rotate(-45deg); font-size: 18px; font-weight: bold; color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,.7);
+  }
+  .card .elem {
+    position: absolute; top: 5px; right: 6px; z-index: 3; width: 22px; height: 22px;
+    transform: rotate(45deg); border-radius: 5px; background: var(--frame);
+    border: 1.5px solid #ffe9a8; display: grid; place-items: center;
+  }
+  .card .elem span { transform: rotate(-45deg); font-size: 12px; color: #fff; }
+  .card .art {
+    height: 62px; border-radius: 8px; margin-top: 10px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(70px 46px at 50% 108%, rgba(255,233,168,.85), transparent 70%),
+      linear-gradient(180deg, var(--sky1), var(--sky2));
+    border: 1px solid rgba(255,233,168,.55);
+    display: grid; place-items: center;
+  }
+  .card.small .art { height: 48px; }
+  .card .art .glyph { font-size: 40px; color: rgba(255,248,230,.95); text-shadow: 0 3px 10px rgba(0,0,0,.65); line-height: 1; }
+  .card.small .art .glyph { font-size: 32px; }
+  .card .art .silhouette {
+    position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
+    width: 58px; height: 44px; border-radius: 50% 50% 0 0;
+    background: rgba(10,4,24,.55);
+  }
+  .card .cname { font-size: 13.5px; font-weight: bold; text-align: center; margin-top: 5px; line-height: 1.08; min-height: 29px; }
+  .card.small .cname { font-size: 12px; min-height: 26px; }
+  .card .rarity {
+    text-align: center; font-size: 8.5px; letter-spacing: .3em; color: #ffe9a8;
+    border-top: 1px solid rgba(255,233,168,.4); border-bottom: 1px solid rgba(255,233,168,.4);
+    padding: 1.5px 0; margin: 2px 6px;
+  }
+  .card .kw { text-align: center; font-size: 10.5px; font-style: italic; color: #e6d9ff; min-height: 13px; }
+  .card .stats { position: absolute; left: 7px; right: 7px; bottom: 6px; display: flex; justify-content: space-between; }
+  .stat {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 18px; font-weight: bold; color: #fff; border: 2px solid #ffe9a8;
+    text-shadow: 0 1px 3px rgba(0,0,0,.8);
+  }
+  .stat.atk { background: radial-gradient(circle at 35% 28%, #ffd27a, #d97c16 60%, #7a3c05); }
+  .stat.hp { background: radial-gradient(circle at 35% 28%, #a8e063, #3d8b1e 60%, #1d4a0c); }
+  .stat.hp.hurt { background: radial-gradient(circle at 35% 28%, #ff9d9d, #c81f3a 60%, #6d0a1e); }
+  .card.playable { box-shadow: 0 6px 16px rgba(0,0,0,.55), 0 0 16px rgba(90,180,255,.75); }
+  .card.playable:hover { transform: translateY(-12px) scale(1.05); z-index: 5; }
+  .card.unaffordable { filter: saturate(.45) brightness(.72); }
+  .card.selected { outline: 3px solid #ffe9a8; transform: translateY(-8px) scale(1.05); z-index: 6; }
+  .card.can-attack { box-shadow: 0 6px 16px rgba(0,0,0,.55), 0 0 18px rgba(255,210,90,.9); }
+  .card.can-attack:hover { transform: translateY(-6px); }
+  .card.targetable { outline: 3px solid #ff5d73; animation: pulse 0.9s ease-in-out infinite alternate; }
+  .card.sleeping { filter: saturate(.55) brightness(.85); }
+  .card.back {
+    background:
+      repeating-linear-gradient(45deg, rgba(232,193,90,.14) 0 8px, transparent 8px 16px),
+      linear-gradient(165deg, #3b1d63, #1c0d38);
+    border-color: #c9a227; display: grid; place-items: center; cursor: default;
+  }
+  .card.back .back-gem { font-size: 38px; color: #e8c15a; text-shadow: 0 0 14px rgba(232,193,90,.7); }
+  @keyframes pulse { from { box-shadow: 0 0 6px rgba(255,93,115,.5); } to { box-shadow: 0 0 22px rgba(255,93,115,1); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .shake { animation: shake .32s ease 2; }
+  /* ---------- hand & controls ---------- */
+  #hand-row { display: flex; align-items: flex-end; gap: 14px; min-height: 172px; }
+  #hand { display: flex; gap: 10px; justify-content: center; flex: 1; padding-top: 12px; }
+  #side-panel { width: 218px; flex: none; display: flex; flex-direction: column; gap: 7px; padding-bottom: 4px; }
+  #turn-banner { font-size: 15px; letter-spacing: .08em; text-align: center; }
+  #log {
+    height: 74px; overflow: hidden; font-size: 12px; line-height: 1.45; color: #d9c9f5;
+    border: 1px solid rgba(201,162,39,.35); border-radius: 10px; padding: 6px 9px;
+    background: rgba(16,7,34,.65);
+  }
+  #log div:last-child { color: #fff3c4; }
+  .btn {
+    font-family: inherit; cursor: pointer; border-radius: 10px; padding: 10px 14px;
+    font-size: 15px; letter-spacing: .14em; font-weight: bold; color: #2a1a05;
+    background: linear-gradient(180deg, #ffe9a8, #e8c15a 55%, #b8860b);
+    border: 1px solid #fff3c4; box-shadow: 0 4px 14px rgba(0,0,0,.5), inset 0 1px 0 #fffbe8;
+  }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn:disabled { filter: saturate(.3) brightness(.7); cursor: default; }
+  .btn.ghost { background: transparent; color: #e8c15a; border: 1px solid rgba(201,162,39,.6); box-shadow: none; font-size: 12px; padding: 6px; }
+  #foe-hand { display: flex; gap: 6px; }
+  #foe-hand .card.back { width: 40px; height: 56px; border-radius: 7px; }
+  #foe-hand .card.back .back-gem { font-size: 17px; }
+  .floater {
+    position: fixed; z-index: 40; font-size: 30px; font-weight: bold; color: #ff8095;
+    text-shadow: 0 2px 6px rgba(0,0,0,.8); pointer-events: none;
+    animation: float-up 1s ease forwards;
+  }
+  @keyframes float-up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-52px); } }
+  /* ---------- overlays ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
+    background: radial-gradient(800px 500px at 50% 38%, rgba(75,37,110,.88), rgba(10,4,24,.96));
+  }
+  .panel { text-align: center; max-width: 760px; padding: 30px 44px; }
+  .panel h1 { font-size: 64px; letter-spacing: .03em; line-height: 1.04; }
+  .panel h2 { font-size: 26px; letter-spacing: .42em; color: #e8c15a; margin: 8px 0 16px; font-weight: normal; }
+  .panel p { font-size: 16.5px; line-height: 1.65; color: #e6d9ff; margin-bottom: 14px; }
+  .panel .rules { display: flex; gap: 12px; justify-content: center; margin: 18px 0 24px; }
+  .rule-box {
+    flex: 1; border: 1px solid rgba(201,162,39,.5); border-radius: 12px; padding: 12px 10px;
+    background: rgba(20,9,40,.7); font-size: 13.5px; line-height: 1.5; color: #e6d9ff;
+  }
+  .rule-box b { display: block; font-size: 21px; margin-bottom: 4px; }
+  .panel .btn { font-size: 19px; padding: 14px 42px; }
+  .hidden { display: none !important; }
+  #hint { text-align: center; font-size: 12px; color: #a98fd0; padding: 3px 0 1px; }
+  kbd { border: 1px solid #6b4d99; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-family: inherit; color: #e6d9ff; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ================= Dewi & Knight — Duel Mustika =================
+   Duel kartu turn-based: mainkan kartu bayar Mustika, serang arena
+   lawan atau life-nya langsung, habiskan 30 life lawan duluan. */
+
+const ELEMENTS = {
+  api:    { icon: "▲", frame: "#c0392b", frame2: "#e67e22", sky1: "#7a1f12", sky2: "#2b0a06" },
+  air:    { icon: "●", frame: "#2471a3", frame2: "#48c9b0", sky1: "#0e3a5c", sky2: "#061a2e" },
+  tanah:  { icon: "■", frame: "#7d6608", frame2: "#b7950b", sky1: "#4d3a08", sky2: "#201603" },
+  angin:  { icon: "◆", frame: "#1e8449", frame2: "#82e0aa", sky1: "#0d4028", sky2: "#052013" },
+  cahaya: { icon: "☀", frame: "#b7950b", frame2: "#f9e79f", sky1: "#6e5104", sky2: "#2b1f02" },
+  bayang: { icon: "☾", frame: "#6c3483", frame2: "#bb8fce", sky1: "#33104d", sky2: "#140726" }
+};
+
+/* kw: cepat = bisa menyerang di giliran dimainkan
+       penjaga = lawan wajib menyerang kartu ini dulu
+       sembuh N = pulihkan N life saat dimainkan
+       tarik = ambil 1 kartu saat dimainkan
+       ledak N = N damage ke semua kartu lawan saat dimainkan */
+const ROSTER = [
+  { name: "Rangda",            el: "bayang", cost: 7, atk: 7, hp: 7, rarity: "LEGENDARY", glyph: "♛", kw: "ledak",  kwN: 2 },
+  { name: "Nyi Roro Kidul",    el: "air",    cost: 6, atk: 5, hp: 8, rarity: "LEGENDARY", glyph: "♕", kw: "sembuh", kwN: 4 },
+  { name: "Garuda Emas",       el: "cahaya", cost: 6, atk: 7, hp: 5, rarity: "LEGENDARY", glyph: "✦", kw: "cepat" },
+  { name: "Barong",            el: "tanah",  cost: 5, atk: 4, hp: 9, rarity: "EPIC",      glyph: "♜", kw: "penjaga" },
+  { name: "Dewi Sri",          el: "tanah",  cost: 4, atk: 3, hp: 6, rarity: "EPIC",      glyph: "❀", kw: "sembuh", kwN: 5 },
+  { name: "Hanoman",           el: "angin",  cost: 4, atk: 5, hp: 4, rarity: "EPIC",      glyph: "☄", kw: "cepat" },
+  { name: "Srikandi",          el: "angin",  cost: 3, atk: 4, hp: 3, rarity: "EPIC",      glyph: "➶", kw: "tarik" },
+  { name: "Bima",              el: "api",    cost: 5, atk: 6, hp: 6, rarity: "EPIC",      glyph: "⚔", kw: "" },
+  { name: "Arjuna",            el: "cahaya", cost: 4, atk: 4, hp: 5, rarity: "RARE",      glyph: "✧", kw: "tarik" },
+  { name: "Ksatria Fajar",     el: "cahaya", cost: 3, atk: 3, hp: 4, rarity: "RARE",      glyph: "♞", kw: "penjaga" },
+  { name: "Penjaga Keraton",   el: "tanah",  cost: 2, atk: 1, hp: 5, rarity: "RARE",      glyph: "♟", kw: "penjaga" },
+  { name: "Dewi Kunti",        el: "cahaya", cost: 3, atk: 2, hp: 5, rarity: "RARE",      glyph: "✿", kw: "sembuh", kwN: 3 },
+  { name: "Kuntilanak",        el: "bayang", cost: 3, atk: 4, hp: 2, rarity: "RARE",      glyph: "☽", kw: "cepat" },
+  { name: "Pocong",            el: "bayang", cost: 2, atk: 3, hp: 2, rarity: "RARE",      glyph: "♙", kw: "" },
+  { name: "Tuyul",             el: "bayang", cost: 1, atk: 2, hp: 1, rarity: "RARE",      glyph: "✚", kw: "cepat" },
+  { name: "Ksatria Api",       el: "api",    cost: 3, atk: 4, hp: 3, rarity: "RARE",      glyph: "♝", kw: "" },
+  { name: "Peri Sungai",       el: "air",    cost: 2, atk: 2, hp: 3, rarity: "RARE",      glyph: "≈", kw: "tarik" },
+  { name: "Pendekar Angin",    el: "angin",  cost: 2, atk: 3, hp: 2, rarity: "RARE",      glyph: "≋", kw: "cepat" },
+  { name: "Genderuwo",         el: "tanah",  cost: 6, atk: 6, hp: 8, rarity: "EPIC",      glyph: "♟", kw: "" },
+  { name: "Dewi Api",          el: "api",    cost: 5, atk: 5, hp: 5, rarity: "EPIC",      glyph: "♨", kw: "ledak",  kwN: 1 }
+];
+
+const KW_TEXT = {
+  cepat: "Cepat — langsung menyerang",
+  penjaga: "Penjaga — diserang dulu",
+  sembuh: n => "Sembuh " + n + " life",
+  tarik: "Tarik 1 kartu",
+  ledak: n => "Ledak " + n + " ke arena lawan"
+};
+function kwText(card) {
+  if (!card.kw) return "—";
+  const t = KW_TEXT[card.kw];
+  return typeof t === "function" ? t(card.kwN) : t;
+}
+
+/* RNG benih tetap supaya demo/screenshot selalu sama */
+let seed = 20261218;
+function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let uid = 0;
+function makeCard(def) {
+  return { ...def, uid: ++uid, curHp: def.hp, ready: false, attacked: false };
+}
+function buildDeck() {
+  const deck = [];
+  for (const def of ROSTER) { deck.push(makeCard(def)); deck.push(makeCard(def)); }
+  return shuffle(deck);
+}
+
+const S = {
+  screen: "title",           // title | battle | win | lose
+  turn: 1, phase: "player",  // player | foe | over
+  selected: null,            // uid kartu arena pemain yang dipilih menyerang
+  log: [],
+  player: null, foe: null,
+  muted: false
+};
+function newSide(name, title, glyph) {
+  return { name, title, glyph, life: 30, mustika: 0, maxMustika: 0, deck: buildDeck(), hand: [], arena: [] };
+}
+function draw(side, n) {
+  for (let i = 0; i < n; i++) {
+    if (side.deck.length === 0) { side.life -= 1; log(side.name + " kehabisan kartu! -1 life."); continue; }
+    if (side.hand.length < 8) side.hand.push(side.deck.pop());
+  }
+}
+function log(msg) { S.log.push(msg); if (S.log.length > 30) S.log.shift(); }
+
+function startGame() {
+  seed = (Date.now() % 2147483647) || 7;
+  S.player = newSide("Ksatria Mustika", "Penjaga Keraton Fajar", "♞");
+  S.foe = newSide("Ratu Bayang", "Penguasa Laut Selatan", "♛");
+  S.turn = 1; S.phase = "player"; S.selected = null; S.log = [];
+  draw(S.player, 5); draw(S.foe, 5);
+  S.player.maxMustika = 3; S.player.mustika = 3;
+  S.foe.maxMustika = 3; S.foe.mustika = 3;
+  S.screen = "battle";
+  log("Duel dimulai! Mainkan kartu, lalu serang.");
+  render();
+}
+
+/* ---------------- render ---------------- */
+const app = document.getElementById("app");
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function cardHTML(card, opts = {}) {
+  const el = ELEMENTS[card.el];
+  const cls = ["card"];
+  if (opts.small) cls.push("small");
+  if (opts.cls) cls.push(opts.cls);
+  const hurt = card.curHp < card.hp ? " hurt" : "";
+  return `<div class="${cls.join(" ")}" data-uid="${card.uid}" data-zone="${opts.zone || ""}"
+    style="--frame:${el.frame};--frame2:${el.frame2};--sky1:${el.sky1};--sky2:${el.sky2}"
+    title="${esc(card.name)} — cost ${card.cost}, ATK ${card.atk}, HP ${card.curHp}/${card.hp}">
+    <div class="cost"><span>${card.cost}</span></div>
+    <div class="elem"><span>${el.icon}</span></div>
+    <div class="art"><div class="silhouette"></div><div class="glyph">${card.glyph}</div></div>
+    <div class="cname">${esc(card.name)}</div>
+    <div class="rarity">${card.rarity}</div>
+    <div class="kw">${kwText(card)}</div>
+    <div class="stats"><div class="stat atk">${card.atk}</div><div class="stat hp${hurt}">${card.curHp}</div></div>
+  </div>`;
+}
+function backHTML() { return `<div class="card back"><div class="back-gem">◆</div></div>`; }
+function gemsHTML(side) {
+  let out = "";
+  for (let i = 0; i < 10; i++) out += `<div class="gem${i < side.mustika ? " on" : ""}"></div>`;
+  return `<div class="mustika" title="Mustika">${out}<span>${side.mustika}/${side.maxMustika}</span></div>`;
+}
+function heroBar(side, isFoe) {
+  const handBacks = isFoe ? `<div id="foe-hand">${side.hand.map(backHTML).join("")}</div>` : "";
+  return `<div class="hero-bar">
+    <div class="hero-portrait${isFoe ? " foe" : ""}">${side.glyph}</div>
+    <div><div class="hero-name">${esc(side.name)}</div><div class="hero-sub">${esc(side.title)}</div></div>
+    <div><div class="life-orb" id="life-${isFoe ? "foe" : "player"}">${side.life}</div><div class="life-label">LIFE</div></div>
+    ${gemsHTML(side)}
+    <div class="spacer"></div>
+    ${handBacks}
+    <div class="pile"><b>${side.deck.length}</b>deck</div>
+    <div class="pile"><b>${side.hand.length}</b>hand</div>
+  </div>`;
+}
+function arenaHTML(side, isFoe) {
+  const sel = S.selected !== null && S.phase === "player";
+  const hasPenjaga = side.arena.some(c => c.kw === "penjaga");
+  let cards = side.arena.map(card => {
+    let cls = "";
+    if (isFoe && sel && (!hasPenjaga || card.kw === "penjaga")) cls = "targetable";
+    if (!isFoe && S.phase === "player" && card.ready && !card.attacked) cls = "can-attack";
+    if (!isFoe && card.uid === S.selected) cls = "selected";
+    if (!isFoe && !card.ready) cls = "sleeping";
+    return cardHTML(card, { small: true, cls, zone: isFoe ? "foe-arena" : "player-arena" });
+  }).join("");
+  const empties = Math.max(0, 5 - side.arena.length);
+  for (let i = 0; i < empties; i++) cards += `<div class="empty-slot">◆</div>`;
+  return `<div class="arena-row"><div class="arena-label">${isFoe ? "ARENA LAWAN" : "ARENA KAMU"}</div>${cards}</div>`;
+}
+function handHTML() {
+  return S.player.hand.map(card => {
+    const afford = card.cost <= S.player.mustika && S.phase === "player" && S.player.arena.length < 5;
+    return cardHTML(card, { cls: afford ? "playable" : "unaffordable", zone: "hand" });
+  }).join("");
+}
+function renderBattle() {
+  const myTurn = S.phase === "player";
+  app.innerHTML = `
+    ${heroBar(S.foe, true)}
+    ${arenaHTML(S.foe, true)}
+    ${arenaHTML(S.player, false)}
+    <div id="hand-row">
+      <div id="hand">${handHTML()}</div>
+      <div id="side-panel">
+        <div id="turn-banner" class="gold-text">${myTurn ? "GILIRAN KAMU" : "GILIRAN LAWAN"} · Ronde ${S.turn}</div>
+        <div id="log">${S.log.slice(-4).map(m => `<div>${esc(m)}</div>`).join("")}</div>
+        <button class="btn" id="end-turn" ${myTurn ? "" : "disabled"}>AKHIRI GILIRAN ⏎</button>
+        <button class="btn ghost" id="mute">${S.muted ? "SUARA: MATI" : "SUARA: NYALA"}</button>
+      </div>
+    </div>
+    <div id="hint">Klik kartu di hand buat main · klik kartu arena yang bersinar buat menyerang · <kbd>1</kbd>–<kbd>8</kbd> main kartu · <kbd>E</kbd> akhiri giliran · <kbd>Esc</kbd> batal pilih</div>`;
+  bindBattle();
+}
+function renderOverlay(kind) {
+  if (kind === "title") {
+    app.innerHTML = `<div class="overlay"><div class="panel">
+      <h1 class="gold-text">Dewi &amp; Knight</h1>
+      <h2>DUEL MUSTIKA</h2>
+      <p>Rangda, Nyi Roro Kidul, Garuda Emas, dan para ksatria keraton bertarung di meja duel.
+      Mainkan kartu dengan Mustika, serang arena lawan — atau hantam life-nya langsung saat arenanya kosong.</p>
+      <div class="rules">
+        <div class="rule-box"><b class="gold-text">30 LIFE</b>Habiskan life Ratu Bayang sebelum life kamu habis.</div>
+        <div class="rule-box"><b class="gold-text">MUSTIKA ◆</b>Naik tiap ronde. Bayar cost kartu buat memainkannya.</div>
+        <div class="rule-box"><b class="gold-text">ATK / HP</b>Kartu saling balas damage. Penjaga wajib diserang dulu.</div>
+      </div>
+      <button class="btn" id="start-btn">⚔ MULAI DUEL</button>
+      <p style="margin-top:16px;font-size:13px">Mouse + keyboard · <kbd>1</kbd>–<kbd>8</kbd> main kartu · <kbd>E</kbd> akhiri giliran</p>
+    </div></div>`;
+    document.getElementById("start-btn").onclick = () => { beep(660); startGame(); };
+  } else {
+    const win = kind === "win";
+    app.innerHTML = `<div class="overlay"><div class="panel">
+      <h1 class="gold-text">${win ? "MENANG!" : "KALAH…"}</h1>
+      <h2>${win ? "KERATON FAJAR BERJAYA" : "BAYANG MENELAN KERATON"}</h2>
+      <p>${win
+        ? "Ratu Bayang tumbang di ronde " + S.turn + ". Mustika kembali bersinar di atas keraton, dan para dewi mengangkat gelas untukmu, Ksatria."
+        : "Life kamu habis di ronde " + S.turn + ". Tapi para dewi belum selesai denganmu — susun ulang hand-mu dan tantang lagi."}</p>
+      <div class="rules">
+        <div class="rule-box"><b class="gold-text">${S.player.life} LIFE</b>sisa life kamu</div>
+        <div class="rule-box"><b class="gold-text">${S.foe.life} LIFE</b>sisa life lawan</div>
+        <div class="rule-box"><b class="gold-text">RONDE ${S.turn}</b>lama duel</div>
+      </div>
+      <button class="btn" id="again-btn">↻ MAIN LAGI</button>
+    </div></div>`;
+    document.getElementById("again-btn").onclick = () => { beep(660); startGame(); };
+  }
+}
+function render() {
+  if (S.screen === "battle") renderBattle();
+  else renderOverlay(S.screen);
+}
+
+/* ---------------- suara ---------------- */
+let audioCtx = null;
+function beep(freq, dur = 0.09, type = "triangle") {
+  if (S.muted) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) { /* audio opsional */ }
+}
+function floater(text, x, y, color) {
+  const el = document.createElement("div");
+  el.className = "floater"; el.textContent = text;
+  el.style.left = x + "px"; el.style.top = y + "px";
+  if (color) el.style.color = color;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1050);
+}
+function floaterOn(selector, text, color) {
+  const t = document.querySelector(selector);
+  if (!t) return;
+  const r = t.getBoundingClientRect();
+  floater(text, r.left + r.width / 2 - 16, r.top - 6, color);
+}
+
+/* ---------------- aturan main ---------------- */
+function checkEnd() {
+  if (S.foe.life <= 0) { S.screen = "win"; S.phase = "over"; beep(880, .25); setTimeout(() => beep(1174, .3), 160); render(); return true; }
+  if (S.player.life <= 0) { S.screen = "lose"; S.phase = "over"; beep(220, .35, "sawtooth"); render(); return true; }
+  return false;
+}
+function cleanupArena(side) {
+  const dead = side.arena.filter(c => c.curHp <= 0);
+  for (const c of dead) log(c.name + " tumbang!");
+  side.arena = side.arena.filter(c => c.curHp > 0);
+}
+function playCard(side, foeSide, card) {
+  if (card.cost > side.mustika || side.arena.length >= 5) return false;
+  side.mustika -= card.cost;
+  side.hand = side.hand.filter(c => c.uid !== card.uid);
+  card.ready = card.kw === "cepat";
+  card.attacked = false;
+  side.arena.push(card);
+  log(side.name + " memainkan " + card.name + " (" + card.atk + "/" + card.hp + ").");
+  if (card.kw === "sembuh") { side.life = Math.min(30, side.life + card.kwN); log(card.name + " menyembuhkan " + card.kwN + " life."); }
+  if (card.kw === "tarik") { draw(side, 1); log(card.name + " menarik 1 kartu."); }
+  if (card.kw === "ledak") {
+    for (const c of foeSide.arena) c.curHp -= card.kwN;
+    log(card.name + " meledak! " + card.kwN + " damage ke arena lawan.");
+    cleanupArena(foeSide);
+  }
+  return true;
+}
+function attack(attackerSide, defenderSide, attacker, target) {
+  attacker.attacked = true;
+  if (target === null) {
+    defenderSide.life -= attacker.atk;
+    log(attacker.name + " menghantam " + defenderSide.name + " langsung! -" + attacker.atk + " life.");
+  } else {
+    target.curHp -= attacker.atk;
+    attacker.curHp -= target.atk;
+    log(attacker.name + " (" + attacker.atk + ") menyerang " + target.name + " (" + target.atk + ").");
+    cleanupArena(defenderSide);
+    cleanupArena(attackerSide);
+  }
+}
+function legalTargets(defenderSide) {
+  const penjaga = defenderSide.arena.filter(c => c.kw === "penjaga");
+  return penjaga.length ? penjaga : defenderSide.arena;
+}
+function canHitFace(defenderSide) { return defenderSide.arena.length === 0; }
+
+function playerPlay(uidCard) {
+  if (S.phase !== "player") return;
+  const card = S.player.hand.find(c => c.uid === uidCard);
+  if (!card) return;
+  if (playCard(S.player, S.foe, card)) {
+    beep(520);
+    if (!checkEnd()) render();
+  } else {
+    beep(180, .12, "sawtooth");
+    log(card.cost > S.player.mustika ? "Mustika kurang buat " + card.name + "." : "Arena penuh (maks 5).");
+    render();
+  }
+}
+function playerSelectAttacker(uidCard) {
+  const card = S.player.arena.find(c => c.uid === uidCard);
+  if (!card || S.phase !== "player") return;
+  if (!card.ready) { log(card.name + " baru dimainkan — tunggu ronde depan (kecuali Cepat)."); render(); return; }
+  if (card.attacked) { log(card.name + " sudah menyerang ronde ini."); render(); return; }
+  S.selected = S.selected === uidCard ? null : uidCard;
+  beep(740, .06);
+  render();
+}
+function playerAttackTarget(uidTarget) {
+  if (S.selected === null || S.phase !== "player") return;
+  const attacker = S.player.arena.find(c => c.uid === S.selected);
+  const target = S.foe.arena.find(c => c.uid === uidTarget);
+  if (!attacker || !target) return;
+  if (!legalTargets(S.foe).includes(target)) {
+    log("Ada Penjaga! Serang Penjaga dulu.");
+    beep(180, .12, "sawtooth"); render(); return;
+  }
+  S.selected = null;
+  attack(S.player, S.foe, attacker, target);
+  beep(300, .14, "square");
+  if (!checkEnd()) render();
+}
+function playerAttackFace() {
+  if (S.selected === null || S.phase !== "player") return;
+  const attacker = S.player.arena.find(c => c.uid === S.selected);
+  if (!attacker) return;
+  if (!canHitFace(S.foe)) { log("Arena lawan belum kosong — serang kartunya dulu."); render(); return; }
+  S.selected = null;
+  attack(S.player, S.foe, attacker, null);
+  beep(240, .18, "square");
+  floaterOn("#life-foe", "-" + attacker.atk);
+  if (!checkEnd()) render();
+}
+function endPlayerTurn() {
+  if (S.phase !== "player") return;
+  S.selected = null;
+  S.phase = "foe";
+  log("— Giliran Ratu Bayang —");
+  render();
+  setTimeout(foeTurn, 650);
+}
+function beginTurn(side) {
+  side.maxMustika = Math.min(10, side.maxMustika + 1);
+  side.mustika = side.maxMustika;
+  draw(side, 1);
+  for (const c of side.arena) { c.ready = true; c.attacked = false; }
+}
+function foeTurn() {
+  if (S.screen !== "battle") return;
+  beginTurn(S.foe);
+  render();
+  const steps = [];
+  // mainkan kartu termahal yang terjangkau, berulang
+  steps.push(() => {
+    let played = true;
+    while (played) {
+      played = false;
+      const affordable = S.foe.hand.filter(c => c.cost <= S.foe.mustika && S.foe.arena.length < 5)
+        .sort((a, b) => b.cost - a.cost);
+      if (affordable.length) { playCard(S.foe, S.player, affordable[0]); played = true; }
+    }
+    beep(440);
+    render();
+  });
+  // serang: bunuh target kalau bisa, selain itu hantam yang paling lemah / face
+  steps.push(() => {
+    for (const attacker of [...S.foe.arena]) {
+      if (!attacker.ready || attacker.attacked || attacker.curHp <= 0) continue;
+      if (canHitFace(S.player)) {
+        attack(S.foe, S.player, attacker, null);
+        floaterOn("#life-player", "-" + attacker.atk);
+      } else {
+        const targets = legalTargets(S.player);
+        const killable = targets.filter(t => t.curHp <= attacker.atk).sort((a, b) => b.atk - a.atk);
+        const target = killable[0] || [...targets].sort((a, b) => a.curHp - b.curHp)[0];
+        attack(S.foe, S.player, attacker, target);
+      }
+      if (S.player.life <= 0) break;
+    }
+    beep(280, .14, "square");
+    render();
+  });
+  steps.push(() => {
+    if (checkEnd()) return;
+    S.turn += 1;
+    beginTurn(S.player);
+    S.phase = "player";
+    log("— Ronde " + S.turn + ": giliran kamu —");
+    render();
+  });
+  let i = 0;
+  const run = () => { if (i < steps.length && S.screen === "battle") { steps[i++](); setTimeout(run, 750); } };
+  run();
+}
+
+/* ---------------- input ---------------- */
+function bindBattle() {
+  document.querySelectorAll("[data-zone='hand']").forEach(el => {
+    el.onclick = () => playerPlay(Number(el.dataset.uid));
+  });
+  document.querySelectorAll("[data-zone='player-arena']").forEach(el => {
+    el.onclick = () => playerSelectAttacker(Number(el.dataset.uid));
+  });
+  document.querySelectorAll("[data-zone='foe-arena']").forEach(el => {
+    el.onclick = () => playerAttackTarget(Number(el.dataset.uid));
+  });
+  const foeLife = document.getElementById("life-foe");
+  if (foeLife) { foeLife.style.cursor = "pointer"; foeLife.title = "Serang life lawan (arena lawan harus kosong)"; foeLife.onclick = playerAttackFace; }
+  const endBtn = document.getElementById("end-turn");
+  if (endBtn) endBtn.onclick = endPlayerTurn;
+  const muteBtn = document.getElementById("mute");
+  if (muteBtn) muteBtn.onclick = () => { S.muted = !S.muted; render(); };
+}
+document.addEventListener("keydown", e => {
+  if (S.screen === "title" && (e.key === "Enter" || e.key === " ")) { startGame(); return; }
+  if ((S.screen === "win" || S.screen === "lose") && e.key === "Enter") { startGame(); return; }
+  if (S.screen !== "battle" || S.phase !== "player") return;
+  if (e.key >= "1" && e.key <= "8") {
+    const card = S.player.hand[Number(e.key) - 1];
+    if (card) playerPlay(card.uid);
+  } else if (e.key === "e" || e.key === "E" || e.key === "Enter") {
+    endPlayerTurn();
+  } else if (e.key === "Escape") {
+    S.selected = null; render();
+  } else if (e.key === "Tab") {
+    e.preventDefault();
+    const ready = S.player.arena.filter(c => c.ready && !c.attacked);
+    if (!ready.length) return;
+    const idx = ready.findIndex(c => c.uid === S.selected);
+    S.selected = ready[(idx + 1) % ready.length].uid;
+    render();
+  }
+});
+
+/* ---------------- demo mode buat screenshot ----------------
+   ?demo=title | battle | win | lose — keadaan panggung tetap,
+   dirender kode game yang sama persis. */
+function stagedCard(name, curHp, ready) {
+  const def = ROSTER.find(r => r.name === name);
+  const c = makeCard(def);
+  if (curHp !== undefined) c.curHp = curHp;
+  c.ready = !!ready;
+  return c;
+}
+function demoBattle() {
+  seed = 20261218;
+  S.player = newSide("Ksatria Mustika", "Penjaga Keraton Fajar", "♞");
+  S.foe = newSide("Ratu Bayang", "Penguasa Laut Selatan", "♛");
+  S.turn = 6; S.phase = "player"; S.selected = null;
+  S.player.life = 24; S.foe.life = 19;
+  S.player.maxMustika = 6; S.player.mustika = 4;
+  S.foe.maxMustika = 6; S.foe.mustika = 1;
+  S.player.arena = [stagedCard("Ksatria Fajar", 4, true), stagedCard("Srikandi", 2, true), stagedCard("Barong", 7, true)];
+  S.foe.arena = [stagedCard("Kuntilanak", 2), stagedCard("Genderuwo", 5), stagedCard("Penjaga Keraton", 5)];
+  S.player.hand = [stagedCard("Rangda"), stagedCard("Hanoman"), stagedCard("Dewi Sri"), stagedCard("Tuyul"), stagedCard("Garuda Emas")];
+  S.foe.hand = [stagedCard("Pocong"), stagedCard("Bima"), stagedCard("Peri Sungai")];
+  S.player.deck = S.player.deck.slice(0, 21);
+  S.foe.deck = S.foe.deck.slice(0, 23);
+  S.selected = S.player.arena[1].uid;
+  S.log = [
+    "Ratu Bayang memainkan Genderuwo (6/8).",
+    "Srikandi menarik 1 kartu.",
+    "Barong menahan serangan Kuntilanak.",
+    "Pilih target buat Srikandi — Penjaga lawan wajib diserang dulu!"
+  ];
+  S.screen = "battle";
+  render();
+}
+function demoEnd(win) {
+  seed = 20261218;
+  S.player = newSide("Ksatria Mustika", "Penjaga Keraton Fajar", "♞");
+  S.foe = newSide("Ratu Bayang", "Penguasa Laut Selatan", "♛");
+  S.turn = win ? 11 : 9;
+  S.player.life = win ? 13 : 0;
+  S.foe.life = win ? 0 : 17;
+  S.screen = win ? "win" : "lose";
+  render();
+}
+const demo = new URLSearchParams(location.search).get("demo");
+if (demo === "battle") demoBattle();
+else if (demo === "win") demoEnd(true);
+else if (demo === "lose") demoEnd(false);
+else { S.screen = "title"; render(); }
+</script>
+</body>
+</html>
