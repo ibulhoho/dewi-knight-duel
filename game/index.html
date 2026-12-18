@@ -102,14 +102,14 @@
   }
   .card .elem span { transform: rotate(-45deg); font-size: 12px; color: #fff; }
   .card .art {
-    height: 62px; border-radius: 8px; margin-top: 10px; position: relative; overflow: hidden;
+    height: 50px; border-radius: 8px; margin-top: 10px; position: relative; overflow: hidden;
     background:
       radial-gradient(70px 46px at 50% 108%, rgba(255,233,168,.85), transparent 70%),
       linear-gradient(180deg, var(--sky1), var(--sky2));
     border: 1px solid rgba(255,233,168,.55);
     display: grid; place-items: center;
   }
-  .card.small .art { height: 48px; }
+  .card.small .art { height: 40px; }
   .card .art .glyph { font-size: 40px; color: rgba(255,248,230,.95); text-shadow: 0 3px 10px rgba(0,0,0,.65); line-height: 1; }
   .card.small .art .glyph { font-size: 32px; }
   .card .art .silhouette {
@@ -117,14 +117,14 @@
     width: 58px; height: 44px; border-radius: 50% 50% 0 0;
     background: rgba(10,4,24,.55);
   }
-  .card .cname { font-size: 13.5px; font-weight: bold; text-align: center; margin-top: 5px; line-height: 1.08; min-height: 29px; }
+  .card .cname { font-size: 13.5px; font-weight: bold; text-align: center; margin-top: 4px; line-height: 1.08; min-height: 15px; }
   .card.small .cname { font-size: 12px; min-height: 26px; }
   .card .rarity {
     text-align: center; font-size: 8.5px; letter-spacing: .3em; color: #ffe9a8;
     border-top: 1px solid rgba(255,233,168,.4); border-bottom: 1px solid rgba(255,233,168,.4);
     padding: 1.5px 0; margin: 2px 6px;
   }
-  .card .kw { text-align: center; font-size: 10.5px; font-style: italic; color: #e6d9ff; min-height: 13px; }
+  .card .kw { text-align: center; font-size: 9.5px; font-style: italic; color: #e6d9ff; min-height: 22px; line-height: 1.15; padding: 0 16px; }
   .card .stats { position: absolute; left: 7px; right: 7px; bottom: 6px; display: flex; justify-content: space-between; }
   .stat {
     width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
@@ -154,6 +154,8 @@
   .shake { animation: shake .32s ease 2; }
   /* ---------- hand & controls ---------- */
   #hand-row { display: flex; align-items: flex-end; gap: 14px; min-height: 172px; }
+  #player-hero { width: 104px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 6px; text-align: center; }
+  #player-hero .mustika { flex-wrap: wrap; justify-content: center; max-width: 92px; }
   #hand { display: flex; gap: 10px; justify-content: center; flex: 1; padding-top: 12px; }
   #side-panel { width: 218px; flex: none; display: flex; flex-direction: column; gap: 7px; padding-bottom: 4px; }
   #turn-banner { font-size: 15px; letter-spacing: .08em; text-align: center; }
@@ -382,6 +384,13 @@ function renderBattle() {
     ${arenaHTML(S.foe, true)}
     ${arenaHTML(S.player, false)}
     <div id="hand-row">
+      <div id="player-hero">
+        <div class="hero-portrait">${S.player.glyph}</div>
+        <div class="hero-name" style="font-size:15px">${esc(S.player.name)}</div>
+        <div><div class="life-orb" id="life-player">${S.player.life}</div><div class="life-label">LIFE KAMU</div></div>
+        ${gemsHTML(S.player)}
+        <div class="pile"><b>${S.player.deck.length}</b>deck kamu</div>
+      </div>
       <div id="hand">${handHTML()}</div>
       <div id="side-panel">
         <div id="turn-banner" class="gold-text">${myTurn ? "GILIRAN KAMU" : "GILIRAN LAWAN"} · Ronde ${S.turn}</div>
