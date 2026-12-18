@@ -1,0 +1,42 @@
+name: shots
+on:
+  push:
+    paths: [".github/workflows/shots.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture demo modes
+        run: |
+          pip install --quiet pillow
+          python3 -m http.server 8099 --directory game &
+          sleep 2
+          mkdir -p screenshots
+          for pair in "title 1-title" "battle 2-battle" "win 3-win" "lose 4-lose"; do
+            set -- $pair
+            google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
+              --window-size=1280,800 --virtual-time-budget=4000 \
+              --screenshot="screenshots/$2.png" "http://localhost:8099/index.html?demo=$1"
+          done
+          python3 - <<'PY'
+          from PIL import Image
+          import glob, os
+          for p in sorted(glob.glob("screenshots/*.png")):
+              im = Image.open(p).convert("RGB")
+              out = p[:-4] + ".jpg"
+              im.save(out, quality=82)
+              os.remove(p)
+              print(out, im.size, os.path.getsize(out))
+          PY
+      - name: Commit screenshots and remove workflow
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git rm -q .github/workflows/shots.yml
+          git add screenshots
+          git commit -m "Add real screenshots from demo modes"
+          git push
